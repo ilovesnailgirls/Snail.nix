@@ -6,29 +6,15 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     fetch.url = "github:areofyl/fetch";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-    caelestia-shell = {
-      url = "github:caelestia-dots/shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    apple-fonts = {
-      url = "github:Lyndeno/apple-fonts.nix";
-    };
     noctalia = {
       url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    dankmaterialshell = {
-      url = "github:AvengeMedia/DankMaterialShell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    zen-browser = {
-    url = "github:0xc000022070/zen-browser-flake";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
+    nixpkgs-noctalia.url = "github:NixOS/nixpkgs/nixos-26.05";
   };
 
 
-outputs = { self, nixpkgs, nixpkgs-unstable, fetch, caelestia-shell, noctalia, dankmaterialshell, ... }@inputs:
+outputs = { self, nixpkgs, nixpkgs-unstable, ... }@inputs:
   let
     system = "x86_64-linux";
   in {

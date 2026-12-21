@@ -93,13 +93,13 @@
     swayidle
     telegram-desktop
     unrar
-    noctalia
     unzip
     vesktop
     vlc
     wineWow64Packages.stable
     xwayland-satellite
     zapzap
+    inputs.nixpkgs-noctalia.legacyPackages.${pkgs.stdenv.hostPlatform.system}.noctalia-shell
     inputs.fetch.packages.${pkgs.system}.default
     # DEPLOYMENT GIT
     (writeShellScriptBin "nixos-deploy" ''
