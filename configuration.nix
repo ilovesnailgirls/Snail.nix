@@ -93,7 +93,7 @@
     swayidle
     telegram-desktop
     unrar
-    unstablePkgs.noctalia
+    noctalia
     unzip
     vesktop
     vlc
