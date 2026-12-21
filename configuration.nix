@@ -5,7 +5,7 @@
     ./hardware-configuration.nix
   ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 
   # NIX DAEMON & SYSTEM CONFIG
   nix.settings = {
@@ -24,7 +24,6 @@
     isNormalUser = true;
     packages = with pkgs; [ ];
   };
-
   # SYSTEM-WIDE PACKAGES
   environment.systemPackages = with pkgs; [
     localsend
@@ -101,12 +100,7 @@
     wineWow64Packages.stable
     xwayland-satellite
     zapzap
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-    inputs.apple-fonts.packages.${pkgs.system}.sf-pro
-    inputs.dankmaterialshell.packages.${pkgs.system}.default
-    inputs.caelestia-shell.packages.${pkgs.system}.default
     inputs.fetch.packages.${pkgs.system}.default
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
     # DEPLOYMENT GIT
     (writeShellScriptBin "nixos-deploy" ''
       set -e
@@ -199,6 +193,7 @@
   security.polkit.enable = true;
   programs.ssh.askPassword = lib.mkForce "${pkgs.seahorse}/libexec/seahorse/ssh-askpass";
   services.desktopManager.gnome.enable = true;
+  services.displayManager.defaultSession = lib.mkForce "niri";  # or "plasma"
   services.desktopManager.plasma6.enable = true;
   services.displayManager.sddm = {
     enable = true;
