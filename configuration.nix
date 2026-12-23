@@ -31,7 +31,6 @@
     libreoffice
     appimage-run
     kitty
-    ghostty
     bubblewrap
     cmatrix
     dwarfs
@@ -46,6 +45,10 @@
     git
     gnome-tweaks
     heroic
+    nodejs
+    python3
+    ffmpeg
+    chromium
     iptables
     audacity
     kdePackages.breeze
@@ -133,6 +136,7 @@
       fi
       '')
   ];
+
   # FONTS
   fonts.packages = with pkgs; [
     inter
