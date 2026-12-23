@@ -76,6 +76,7 @@
     kdePackages.plasma-integration
     kdePackages.polkit-kde-agent-1
     kdePackages.qt6ct
+    discord
     komikku
     protonup-qt
     pysolfc
