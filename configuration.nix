@@ -38,6 +38,7 @@
     fastfetch
     file
     fuse-overlayfs
+    opencode
     fuse3
     gearlever
     krita
