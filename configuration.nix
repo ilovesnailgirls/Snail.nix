@@ -16,9 +16,7 @@ let
               "        }\n" +
               "    }();";
     in {
-    # Hyprland IPC module fails to compile with Qt 6.12; unused on niri
     cmakeFlags = (o.cmakeFlags or [ ]) ++ [
-      (lib.cmakeBool "HYPRLAND" false)
       # Shadow Qt 6.12's qmetatype.h with a build-local copy that does not cache
       # incomplete opaque pointer targets as permanently incomplete.
       "-DCMAKE_CXX_FLAGS=-I../qt-patch"
