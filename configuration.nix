@@ -34,9 +34,26 @@ let
       ln -s QtCore/qmetatype.h qt-patch/qmetatype.h
     '' + "substituteInPlace qt-patch/QtCore/qmetatype.h --replace-fail ${lib.escapeShellArg oldQt} ${lib.escapeShellArg newQt}\n";
   });
-  noctalia-v4 = pkgs.callPackage "${oldPkgs}/noctalia-shell/package.nix" {
+  noctalia-v4 = (pkgs.callPackage "${oldPkgs}/noctalia-shell/package.nix" {
     inherit noctalia-qs;
-  };
+  }).overrideAttrs (o: {
+    postInstall = (o.postInstall or "") + ''
+      # Qt 6.12 added a built-in QtQuick.Color singleton, which shadows
+      # Noctalia's qs.Commons Color singleton. Rename ours so it resolves.
+      mv "$out/share/noctalia-shell/Commons/Color.qml" \
+        "$out/share/noctalia-shell/Commons/NoctaliaColor.qml"
+      ${pkgs.python3}/bin/python3 - "$out/share/noctalia-shell" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+pattern = re.compile(r'\bColor\.')
+for path in root.rglob('*.qml'):
+    text = path.read_text()
+    new_text = pattern.sub('NoctaliaColor.', text)
+    if new_text != text:
+        path.write_text(new_text)
+PY
+    '';
+  });
 in
 {
   imports = [
