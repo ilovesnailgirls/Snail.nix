@@ -1,0 +1,117 @@
+diff -ruN a/src/x11/i3/ipc/controller.cpp b/src/x11/i3/ipc/controller.cpp
+--- a/src/x11/i3/ipc/controller.cpp	2026-12-24 20:48:36.182563934 +0100
++++ b/src/x11/i3/ipc/controller.cpp	2026-12-24 20:48:36.186872046 +0100
+@@ -31,6 +31,14 @@
+ QS_LOGGING_CATEGORY(logI3IpcEvents, "quickshell.I3.ipc.events", QtWarningMsg);
+ } // namespace
+ 
++QBindable<I3Monitor*> I3IpcController::bindableFocusedMonitor() const {
++	return &this->bFocusedMonitor;
++}
++
++QBindable<I3Workspace*> I3IpcController::bindableFocusedWorkspace() const {
++	return &this->bFocusedWorkspace;
++}
++
+ I3IpcController::I3IpcController(): I3Ipc({"workspace", "output"}) {
+ 	// bind focused workspace to focused monitor's active workspace
+ 	this->bFocusedWorkspace.setBinding([this]() -> I3Workspace* {
+diff -ruN a/src/x11/i3/ipc/controller.hpp b/src/x11/i3/ipc/controller.hpp
+--- a/src/x11/i3/ipc/controller.hpp	2026-12-24 20:48:36.170074502 +0100
++++ b/src/x11/i3/ipc/controller.hpp	2026-12-24 20:48:36.174151419 +0100
+@@ -43,13 +43,9 @@
+ 
+ 	I3Monitor* monitorFor(QuickshellScreenInfo* screen);
+ 
+-	[[nodiscard]] QBindable<I3Monitor*> bindableFocusedMonitor() const {
+-		return &this->bFocusedMonitor;
+-	};
++	[[nodiscard]] QBindable<I3Monitor*> bindableFocusedMonitor() const;
+ 
+-	[[nodiscard]] QBindable<I3Workspace*> bindableFocusedWorkspace() const {
+-		return &this->bFocusedWorkspace;
+-	};
++	[[nodiscard]] QBindable<I3Workspace*> bindableFocusedWorkspace() const;
+ 
+ 	[[nodiscard]] ObjectModel<I3Monitor>* monitors();
+ 	[[nodiscard]] ObjectModel<I3Workspace>* workspaces();
+diff -ruN a/src/x11/i3/ipc/monitor.cpp b/src/x11/i3/ipc/monitor.cpp
+--- a/src/x11/i3/ipc/monitor.cpp	2026-12-24 20:48:36.207210387 +0100
++++ b/src/x11/i3/ipc/monitor.cpp	2026-12-24 20:48:36.211451604 +0100
+@@ -12,6 +12,10 @@
+ 
+ namespace qs::i3::ipc {
+ 
++QBindable<I3Workspace*> I3Monitor::bindableActiveWorkspace() {
++	return &this->bActiveWorkspace;
++}
++
+ I3Monitor::I3Monitor(I3IpcController* ipc): QObject(ipc), ipc(ipc) {
+ 	// clang-format off
+ 	this->bFocused.setBinding([this]() { return this->ipc->bindableFocusedMonitor().value() == this; });
+diff -ruN a/src/x11/i3/ipc/monitor.hpp b/src/x11/i3/ipc/monitor.hpp
+--- a/src/x11/i3/ipc/monitor.hpp	2026-12-24 20:48:36.194650562 +0100
++++ b/src/x11/i3/ipc/monitor.hpp	2026-12-24 20:48:36.198587860 +0100
+@@ -5,6 +5,7 @@
+ 
+ #include "connection.hpp"
+ #include "controller.hpp"
++#include "workspace.hpp"
+ 
+ namespace qs::i3::ipc {
+ 
+@@ -55,9 +56,7 @@
+ 	[[nodiscard]] QBindable<qreal> bindableScale() { return &this->bScale; }
+ 	[[nodiscard]] QBindable<bool> bindableFocused() { return &this->bFocused; }
+ 
+-	[[nodiscard]] QBindable<I3Workspace*> bindableActiveWorkspace() {
+-		return &this->bActiveWorkspace;
+-	}
++	[[nodiscard]] QBindable<I3Workspace*> bindableActiveWorkspace();
+ 
+ 	[[nodiscard]] QVariantMap lastIpcObject() const;
+ 
+diff -ruN a/src/x11/i3/ipc/qml.hpp b/src/x11/i3/ipc/qml.hpp
+--- a/src/x11/i3/ipc/qml.hpp	2026-12-24 20:48:36.243649927 +0100
++++ b/src/x11/i3/ipc/qml.hpp	2026-12-24 20:48:36.247937810 +0100
+@@ -8,6 +8,8 @@
+ #include "../../../core/qmlscreen.hpp"
+ #include "connection.hpp"
+ #include "controller.hpp"
++#include "monitor.hpp"
++#include "workspace.hpp"
+ 
+ namespace qs::i3::ipc {
+ 
+diff -ruN a/src/x11/i3/ipc/workspace.cpp b/src/x11/i3/ipc/workspace.cpp
+--- a/src/x11/i3/ipc/workspace.cpp	2026-12-24 20:48:36.230739307 +0100
++++ b/src/x11/i3/ipc/workspace.cpp	2026-12-24 20:48:36.234758933 +0100
+@@ -12,6 +12,8 @@
+ 
+ namespace qs::i3::ipc {
+ 
++QBindable<I3Monitor*> I3Workspace::bindableMonitor() { return &this->bMonitor; }
++
+ I3Workspace::I3Workspace(I3IpcController* ipc): QObject(ipc), ipc(ipc) {
+ 	Qt::beginPropertyUpdateGroup();
+ 
+diff -ruN a/src/x11/i3/ipc/workspace.hpp b/src/x11/i3/ipc/workspace.hpp
+--- a/src/x11/i3/ipc/workspace.hpp	2026-12-24 20:48:36.219286221 +0100
++++ b/src/x11/i3/ipc/workspace.hpp	2026-12-24 20:48:36.223129878 +0100
+@@ -6,6 +6,7 @@
+ 
+ #include "connection.hpp"
+ #include "controller.hpp"
++#include "monitor.hpp"
+ 
+ namespace qs::i3::ipc {
+ 
+@@ -57,7 +58,7 @@
+ 	[[nodiscard]] QBindable<bool> bindableActive() { return &this->bActive; }
+ 	[[nodiscard]] QBindable<bool> bindableFocused() { return &this->bFocused; }
+ 	[[nodiscard]] QBindable<bool> bindableUrgent() { return &this->bUrgent; }
+-	[[nodiscard]] QBindable<I3Monitor*> bindableMonitor() { return &this->bMonitor; }
++	[[nodiscard]] QBindable<I3Monitor*> bindableMonitor();
+ 	[[nodiscard]] QVariantMap lastIpcObject() const;
+ 
+ 	void updateFromObject(const QVariantMap& obj);

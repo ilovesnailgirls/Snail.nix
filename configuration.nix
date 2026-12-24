@@ -1,5 +1,45 @@
 { config, lib, pkgs, unstablePkgs, inputs, ... }:
 
+let
+  # Noctalia v4 recipes from 26.05, built against the current system (fixes the EGL/OpenGL error)
+  oldPkgs = "${inputs.nixpkgs-noctalia}/pkgs/by-name/no";
+  noctalia-qs = (pkgs.callPackage "${oldPkgs}/noctalia-qs/package.nix" { }).overrideAttrs (o:
+    let
+      oldQt = "    bool PointerIsSuitableForMetaTypeHelper =\n" +
+              "            IsPointerDeclaredOpaque<T>::value\n" +
+              "            || is_complete<std::remove_pointer_t<T>>::value;";
+      newQt = "    bool PointerIsSuitableForMetaTypeHelper = []() {\n" +
+              "        if constexpr (IsPointerDeclaredOpaque<T>::value) {\n" +
+              "            return true;\n" +
+              "        } else {\n" +
+              "            return is_complete<std::remove_pointer_t<T>>::value;\n" +
+              "        }\n" +
+              "    }();";
+    in {
+    # Hyprland IPC module fails to compile with Qt 6.12; unused on niri
+    cmakeFlags = (o.cmakeFlags or [ ]) ++ [
+      (lib.cmakeBool "HYPRLAND" false)
+      # Shadow Qt 6.12's qmetatype.h with a build-local copy that does not cache
+      # incomplete opaque pointer targets as permanently incomplete.
+      "-DCMAKE_CXX_FLAGS=-I../qt-patch"
+    ];
+    # Qt 6.12's moc rejects incomplete I3 workspace/monitor meta types
+    patches = (o.patches or [ ]) ++ [ ./noctalia-qs-qt612.patch ];
+    postPatch = (o.postPatch or "") + ''
+      mkdir -p qt-patch/QtCore
+      for f in ${pkgs.qt6.qtbase}/include/QtCore/*; do
+        ln -s "$f" qt-patch/QtCore/
+      done
+      rm qt-patch/QtCore/qmetatype.h
+      cp ${pkgs.qt6.qtbase}/include/QtCore/qmetatype.h qt-patch/QtCore/qmetatype.h
+      chmod u+w qt-patch/QtCore/qmetatype.h
+      ln -s QtCore/qmetatype.h qt-patch/qmetatype.h
+    '' + "substituteInPlace qt-patch/QtCore/qmetatype.h --replace-fail ${lib.escapeShellArg oldQt} ${lib.escapeShellArg newQt}\n";
+  });
+  noctalia-v4 = pkgs.callPackage "${oldPkgs}/noctalia-shell/package.nix" {
+    inherit noctalia-qs;
+  };
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -104,7 +144,7 @@
     wineWow64Packages.stable
     xwayland-satellite
     zapzap
-    inputs.nixpkgs-noctalia.legacyPackages.${pkgs.stdenv.hostPlatform.system}.noctalia-shell
+    noctalia-v4
     inputs.fetch.packages.${pkgs.system}.default
     # DEPLOYMENT GIT
     (writeShellScriptBin "nixos-deploy" ''
