@@ -34,6 +34,11 @@ let
       ln -s QtCore/qmetatype.h qt-patch/qmetatype.h
     '' + "substituteInPlace qt-patch/QtCore/qmetatype.h --replace-fail ${lib.escapeShellArg oldQt} ${lib.escapeShellArg newQt}\n";
   });
+  # Niri 26.04 accepts Enter already, but its screenshot UI hint says Space and
+  # Space also confirms. Patch it to show and use Enter as the save key.
+  niri = pkgs.niri.overrideAttrs (o: {
+    patches = (o.patches or [ ]) ++ [ ./niri-screenshot-enter.patch ];
+  });
   noctalia-v4 = (pkgs.callPackage "${oldPkgs}/noctalia-shell/package.nix" {
     inherit noctalia-qs;
   }).overrideAttrs (o: {
@@ -132,6 +137,7 @@ in
     kdePackages.polkit-kde-agent-1
     kdePackages.qt6ct
     discord
+    epiphany
     komikku
     protonup-qt
     pysolfc
@@ -225,6 +231,7 @@ in
   programs.gamemode.enable = true;
   programs.gpu-screen-recorder.enable = true;
   programs.niri.enable = true;
+  programs.niri.package = niri;
   programs.obs-studio = {
     enable = true;
     plugins = with pkgs.obs-studio-plugins; [
