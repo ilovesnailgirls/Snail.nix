@@ -198,6 +198,13 @@ in
       git -C "$FLAKE_DIR" push origin main
       fi
       '')
+  (pkgs.writeShellApplication {
+      name = "free-pi-cli";
+      runtimeInputs = with pkgs; [ nodejs_24 ripgrep fd git ];
+      text = ''
+        exec npx --yes free-pi-cli@0.4.10 "$@"
+      '';
+    })
   ];
 
   # FONTS
