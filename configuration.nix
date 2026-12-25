@@ -309,6 +309,25 @@ in
     variant = "";
   };
 
+  # Remap the internal laptop keyboard's Right Ctrl to Space (physical
+  # spacebar is broken). Left Ctrl and external keyboards are untouched.
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      ids = [ "0001:0001" ];
+      settings.main.rightcontrol = "space";
+    };
+  };
+
+  # Keep libinput treating keyd's virtual keyboard as an internal keyboard,
+  # so touchpad disable-while-typing keeps working.
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [Serial Keyboards]
+    MatchUdevType=keyboard
+    MatchName=keyd*keyboard
+    AttrKeyboardIntegration=internal
+  '';
+
   # HARDWARE & GRAPHICS
   hardware.bluetooth = {
     enable = true;
