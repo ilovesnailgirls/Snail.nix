@@ -154,7 +154,8 @@ in
     squashfuse
     steam-run
     gnome-extension-manager
-    cutechess
+    en-croissant
+    stockfish
     vscodium
     swayidle
     telegram-desktop
