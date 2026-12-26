@@ -148,6 +148,16 @@ in
     qbittorrent
     quickshell
     qt6.qtshadertools
+    # MacShell (Hyprland shell): wallpaper daemon, lock/idle helpers, screenshots, media keys
+    awww
+    hyprlock
+    hypridle
+    slurp
+    playerctl
+    jq
+    mpvpaper
+    wtype
+    imagemagick
     scrcpy
     snapshot
     spicetify-cli
@@ -263,14 +273,15 @@ in
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
     QT_QPA_PLATFORMTHEME = "kde";
-    XDG_CURRENT_DESKTOP = "niri:GNOME";
     XDG_MENU_PREFIX = "plasma-";
   };
 
   security.polkit.enable = true;
+  # PAM stack for MacLock (/etc/pam.d/hyprlock). hypridle itself is started by MacShell.
+  security.pam.services.hyprlock = { };
   programs.ssh.askPassword = lib.mkForce "${pkgs.seahorse}/libexec/seahorse/ssh-askpass";
   services.desktopManager.gnome.enable = true;
-  services.displayManager.defaultSession = lib.mkForce "niri";  # or "plasma"
+  services.displayManager.defaultSession = lib.mkForce "hyprland";  # or "niri" / "plasma"
   services.desktopManager.plasma6.enable = true;
   services.displayManager.sddm = {
     enable = true;
@@ -295,6 +306,9 @@ in
       };
       niri = {
         default = [ "gnome" "gtk" ];
+      };
+      hyprland = {
+        default = [ "hyprland" "gtk" ];
       };
     };
     enable = true;
@@ -359,6 +373,8 @@ in
   };
 
   # NETWORKING & PRINTING
+  networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
+  networking.networkmanager.dns = "none";
   networking.firewall.enable = true;
   networking.hostName = "nixos";
   networking.networkmanager.enable = true;
