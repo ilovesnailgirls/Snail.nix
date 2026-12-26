@@ -148,6 +148,7 @@ in
     qbittorrent
     quickshell
     qt6.qtshadertools
+    qt6.qtmultimedia
     # MacShell (Hyprland shell): wallpaper daemon, lock/idle helpers, screenshots, media keys
     awww
     hyprlock
