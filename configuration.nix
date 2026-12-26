@@ -119,6 +119,7 @@ in
     qt6.qtsvg
     pkgs.canon-capt
     woeusb-ng
+    varia
     qt6.qtwayland
     wl-clipboard
     cliphist
