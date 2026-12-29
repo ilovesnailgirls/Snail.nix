@@ -59,6 +59,22 @@ for path in root.rglob('*.qml'):
 PY
     '';
   });
+  # Ambxst upstream ships a buildEnv of its whole runtime closure, including
+  # its own newer Mesa stack. Exposing that package verbatim through
+  # environment.systemPackages puts its Vulkan/EGL/drirc configs in
+  # /run/current-system/sw/share, which makes SDDM's KWin greeter load the
+  # newer Mesa against the system Mesa and crash on boot. Keep those bundled
+  # graphics configs out of the global system profile; Ambxst's wrapper still
+  # reaches them inside its bundled environment when needed.
+  ambxstClean = let
+    ambxst = inputs.ambxst.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  in pkgs.symlinkJoin {
+    name = "ambxst-no-global-graphics";
+    paths = [ ambxst ];
+    postBuild = ''
+      rm -rf $out/share/vulkan $out/share/glvnd $out/share/drirc.d $out/share/egl
+    '';
+  };
 in
 {
   imports = [
@@ -255,6 +271,7 @@ in
   # Extra desktop shells, installed without touching niri's autostart/keybinds.
   programs.serpantinum.enable = true;
   programs.ambxst.enable = true;
+  programs.ambxst.package = ambxstClean;
   programs.obs-studio = {
     enable = true;
     plugins = with pkgs.obs-studio-plugins; [
