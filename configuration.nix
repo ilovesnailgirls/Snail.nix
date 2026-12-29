@@ -252,6 +252,9 @@ in
   programs.gpu-screen-recorder.enable = true;
   programs.niri.enable = true;
   programs.niri.package = niri;
+  # Extra desktop shells, installed without touching niri's autostart/keybinds.
+  programs.serpantinum.enable = true;
+  programs.ambxst.enable = true;
   programs.obs-studio = {
     enable = true;
     plugins = with pkgs.obs-studio-plugins; [

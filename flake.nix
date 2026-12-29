@@ -11,6 +11,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs-noctalia.url = "github:NixOS/nixpkgs/nixos-26.05";
+    serpantinum = {
+      url = "github:ilyamiro/serpantinum";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    ambxst = {
+      url = "github:Axenide/Ambxst";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.axctl.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
 
@@ -29,6 +38,8 @@ outputs = { self, nixpkgs, nixpkgs-unstable, ... }@inputs:
       };
       modules = [
         ./configuration.nix
+        inputs.serpantinum.nixosModules.default
+        inputs.ambxst.nixosModules.default
         { nixpkgs.overlays = [ inputs.millennium.overlays.default ]; }
       ];
     };
