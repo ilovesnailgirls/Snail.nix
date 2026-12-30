@@ -75,6 +75,11 @@ PY
       rm -rf $out/share/vulkan $out/share/glvnd $out/share/drirc.d $out/share/egl
     '';
   };
+  # Mesa 26.3.x broke GLX with Xwayland on this Intel GPU (glXChooseVisual
+  # fails); keep the working 26.1.8 from the 26.05 package set for now.
+  noctaliaPkgs = inputs.nixpkgs-noctalia.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  mesaWorking = noctaliaPkgs.mesa;
+  mesaWorking32 = noctaliaPkgs.pkgsi686Linux.mesa;
 in
 {
   imports = [
@@ -286,7 +291,15 @@ in
     dedicatedServer.openFirewall = true;
     enable = true;
     gamescopeSession.enable = true;
-    package = pkgs.millennium-steam;
+    package = pkgs.steamWithMillennium.override {
+      # SteamRT3's pressure-vessel picks the host libstdc++ for its overrides.
+      # Pin GCC 16's libstdc++ (needed by Millennium's client library) and the
+      # working Mesa so pressure-vessel doesn't select the older gcc-15 one
+      # pulled in by Mesa 26.1.8's closure.
+      extraEnv = {
+        LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.gcc.cc.lib mesaWorking ];
+      };
+    };
     remotePlay.openFirewall = true;
   };
 
@@ -382,6 +395,8 @@ in
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
+    package = mesaWorking;
+    package32 = mesaWorking32;
     extraPackages = with pkgs; [ intel-media-driver ];
     extraPackages32 = with pkgs.pkgsi686Linux; [ intel-media-driver ];
   };

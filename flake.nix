@@ -5,7 +5,6 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     fetch.url = "github:areofyl/fetch";
-    millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
     nixpkgs-noctalia.url = "github:NixOS/nixpkgs/nixos-26.05";
     serpantinum = {
       url = "github:ilyamiro/serpantinum";
@@ -36,7 +35,6 @@ outputs = { self, nixpkgs, nixpkgs-unstable, ... }@inputs:
         ./configuration.nix
         inputs.serpantinum.nixosModules.default
         inputs.ambxst.nixosModules.default
-        { nixpkgs.overlays = [ inputs.millennium.overlays.default ]; }
       ];
     };
   };
