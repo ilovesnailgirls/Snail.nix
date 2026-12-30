@@ -6,10 +6,6 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     fetch.url = "github:areofyl/fetch";
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-    noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nixpkgs-noctalia.url = "github:NixOS/nixpkgs/nixos-26.05";
     serpantinum = {
       url = "github:ilyamiro/serpantinum";

@@ -268,6 +268,8 @@ in
   programs.gpu-screen-recorder.enable = true;
   programs.niri.enable = true;
   programs.niri.package = niri;
+  # Noctalia v5 shell (`noctalia` binary and IPC), installed from nixpkgs 26.11.
+  programs.noctalia.enable = true;
   # Extra desktop shells, installed without touching niri's autostart/keybinds.
   programs.serpantinum.enable = true;
   programs.ambxst.enable = true;
