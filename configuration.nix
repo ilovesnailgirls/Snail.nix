@@ -80,6 +80,9 @@ PY
   noctaliaPkgs = inputs.nixpkgs-noctalia.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   mesaWorking = noctaliaPkgs.mesa;
   mesaWorking32 = noctaliaPkgs.pkgsi686Linux.mesa;
+  # nixpkgs 26.11 ships Millennium 3.6.3, whose frontend breaks on Steam
+  # client build 1797911173; use 3.10.0 until nixpkgs catches up.
+  millenniumLatest = pkgs.callPackage ./millennium.nix { };
 in
 {
   imports = [
@@ -292,6 +295,7 @@ in
     enable = true;
     gamescopeSession.enable = true;
     package = pkgs.steamWithMillennium.override {
+      millennium = millenniumLatest;
       # SteamRT3's pressure-vessel picks the host libstdc++ for its overrides.
       # Pin GCC 16's libstdc++ (needed by Millennium's client library) and the
       # working Mesa so pressure-vessel doesn't select the older gcc-15 one
