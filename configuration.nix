@@ -320,7 +320,7 @@ in
   # PAM stack for MacLock (/etc/pam.d/hyprlock). hypridle itself is started by MacShell.
   security.pam.services.hyprlock = { };
   programs.ssh.askPassword = lib.mkForce "${pkgs.seahorse}/libexec/seahorse/ssh-askpass";
-  services.desktopManager.gnome.enable = true;
+  #services.desktopManager.gnome.enable = true;
   services.displayManager.defaultSession = lib.mkForce "hyprland";  # or "niri" / "plasma"
   services.desktopManager.plasma6.enable = true;
   services.displayManager.sddm = {
